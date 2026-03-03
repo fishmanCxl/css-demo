@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元宵节快乐 🏮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0a0e27 0%, #1a1e3e 50%, #2a2e4e 100%);
+            font-family: 'KaiTi', '楷体', serif;
+            height: 100vh;
+        }
+
+        /* Canvas for fireworks */
+        #fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Main content */
+        .content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: #fff;
+        }
+
+        /* Greeting text */
+        .greeting {
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8),
+                         0 0 40px rgba(255, 100, 0, 0.6);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.8),
+                             0 0 40px rgba(255, 100, 0, 0.6);
+            }
+            to {
+                text-shadow: 0 0 30px rgba(255, 215, 0, 1),
+                             0 0 60px rgba(255, 100, 0, 0.8),
+                             0 0 80px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 3rem;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Lanterns container */
+        .lanterns {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Individual lantern */
+        .lantern {
+            position: absolute;
+            width: 60px;
+            animation: swing 3s ease-in-out infinite;
+        }
+
+        .lantern:nth-child(2n) {
+            animation-delay: 0.5s;
+        }
+
+        .lantern:nth-child(3n) {
+            animation-delay: 1s;
+        }
+
+        @keyframes swing {
+            0%, 100% {
+                transform: translateX(0) rotate(0deg);
+            }
+            25% {
+                transform: translateX(10px) rotate(5deg);
+            }
+            75% {
+                transform: translateX(-10px) rotate(-5deg);
+            }
+        }
+
+        /* Lantern body */
+        .lantern-body {
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff4444 0%, #dd0000 50%, #aa0000 100%);
+            border-radius: 50% 50% 30% 30%;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.5),
+                        inset 0 -10px 20px rgba(0, 0, 0, 0.3);
+            animation: lanternGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes lanternGlow {
+            from {
+                box-shadow: 0 5px 20px rgba(255, 0, 0, 0.5),
+                            inset 0 -10px 20px rgba(0, 0, 0, 0.3);
+            }
+            to {
+                box-shadow: 0 10px 40px rgba(255, 100, 0, 0.8),
+                            inset 0 -10px 20px rgba(255, 255, 0, 0.2);
+            }
+        }
+
+        /* Lantern decorations */
+        .lantern-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #ffcc00;
+        }
+
+        .lantern-line:nth-child(1) { top: 25%; }
+        .lantern-line:nth-child(2) { top: 50%; }
+        .lantern-line:nth-child(3) { top: 75%; }
+
+        /* Lantern text */
+        .lantern-text {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Lantern top */
+        .lantern-top {
+            width: 50px;
+            height: 15px;
+            background: #8b4513;
+            border-radius: 50% 50% 0 0;
+            margin: 0 auto 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Lantern rope */
+        .lantern-rope {
+            width: 2px;
+            height: 50px;
+            background: #8b4513;
+            margin: 0 auto;
+        }
+
+        /* Lantern bottom tassel */
+        .lantern-tassel {
+            width: 30px;
+            height: 40px;
+            margin: 5px auto 0;
+            position: relative;
+        }
+
+        .tassel-string {
+            width: 2px;
+            height: 20px;
+            background: #ffcc00;
+            margin: 0 auto;
+        }
+
+        .tassel-fringe {
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(to bottom, #ffcc00, transparent);
+            border-radius: 0 0 50% 50%;
+            opacity: 0.8;
+        }
+
+        /* Blessing messages */
+        .blessings {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            max-width: 800px;
+            margin-top: 2rem;
+        }
+
+        .blessing-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            font-size: 1.2rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .blessing-card:nth-child(2) { animation-delay: 0.5s; }
+        .blessing-card:nth-child(3) { animation-delay: 1s; }
+        .blessing-card:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .greeting {
+                font-size: 2rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+            .blessing-card {
+                font-size: 0.9rem;
+                padding: 0.8rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fireworks canvas -->
+    <canvas id="fireworks"></canvas>
+
+    <!-- Lanterns -->
+    <div class="lanterns" id="lanterns-container"></div>
+
+    <!-- Main content -->
+    <div class="content">
+        <h1 class="greeting">🏮 元宵节快乐 🏮</h1>
+        <p class="subtitle">正月十五闹元宵，花好月圆人团圆</p>
+        
+        <div class="blessings">
+            <div class="blessing-card">🌕 月圆人团圆</div>
+            <div class="blessing-card">🎊 万事皆如意</div>
+            <div class="blessing-card">🧧 财源滚滚来</div>
+            <div class="blessing-card">💖 幸福永相伴</div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           FIREWORKS ANIMATION (Canvas)
+           Creates colorful firework explosions in the background
+           ========================================== */
+        
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        
+        // Throttle function for performance
+        function throttle(func, delay) {
+            let lastCall = 0;
+            return function(...args) {
+                const now = Date.now();
+                if (now - lastCall >= delay) {
+                    lastCall = now;
+                    func(...args);
+                }
+            };
+        }
+        
+        // Resize canvas on window resize (throttled)
+        window.addEventListener('resize', throttle(resizeCanvas, 250));
+        
+        // Firework particles
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+                this.gravity = 0.1;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            update() {
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+        }
+        
+        // Firework rocket
+        class Firework {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height;
+                this.targetY = Math.random() * canvas.height * 0.5;
+                this.speed = Math.random() * 3 + 3;
+                this.colors = [
+                    '#ff0000', '#ff6600', '#ffcc00', '#00ff00', 
+                    '#00ffff', '#0066ff', '#cc00ff', '#ff00ff'
+                ];
+                this.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+                this.particles = [];
+                this.exploded = false;
+            }
+            
+            draw() {
+                if (!this.exploded) {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    this.particles.forEach(particle => particle.draw());
+                }
+            }
+            
+            update() {
+                if (!this.exploded) {
+                    this.y -= this.speed;
+                    
+                    // Explode when reaching target height
+                    if (this.y <= this.targetY) {
+                        this.explode();
+                    }
+                } else {
+                    // Update particles
+                    this.particles.forEach(particle => particle.update());
+                    
+                    // Remove dead particles - memory management
+                    this.particles = this.particles.filter(particle => particle.alpha > 0);
+                }
+            }
+            
+            explode() {
+                this.exploded = true;
+                const particleCount = 80;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push(new Particle(this.x, this.y, this.color));
+                }
+            }
+            
+            isDead() {
+                return this.exploded && this.particles.length === 0;
+            }
+        }
+        
+        // Array to hold all fireworks
+        let fireworks = [];
+        
+        // Create new firework periodically
+        function createFirework() {
+            fireworks.push(new Firework());
+        }
+        
+        // Animation loop
+        function animate() {
+            // Fade effect for trails
+            ctx.fillStyle = 'rgba(10, 14, 39, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw fireworks
+            fireworks.forEach(firework => {
+                firework.draw();
+                firework.update();
+            });
+            
+            // Remove dead fireworks - memory management
+            fireworks = fireworks.filter(firework => !firework.isDead());
+            
+            // Create new firework randomly
+            if (Math.random() < 0.03) {
+                createFirework();
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Start animation
+        animate();
+        
+        // Initial fireworks
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => createFirework(), i * 500);
+        }
+        
+        /* ==========================================
+           LANTERNS GENERATION
+           Creates hanging lanterns across the top of the page
+           ========================================== */
+        
+        const lanternsContainer = document.getElementById('lanterns-container');
+        const lanternTexts = ['福', '春', '喜', '乐', '圆', '满'];
+        
+        // Create lanterns
+        function createLanterns() {
+            // Clear existing lanterns properly
+            while (lanternsContainer.firstChild) {
+                lanternsContainer.removeChild(lanternsContainer.firstChild);
+            }
+            
+            const lanternCount = Math.min(Math.floor(window.innerWidth / 150), 10);
+            
+            for (let i = 0; i < lanternCount; i++) {
+                const lantern = document.createElement('div');
+                lantern.className = 'lantern';
+                
+                // Random position
+                const leftPosition = (i / lanternCount) * 100 + Math.random() * 5;
+                lantern.style.left = `${leftPosition}%`;
+                lantern.style.top = `${Math.random() * 10 + 5}%`;
+                
+                // Random swing duration
+                const swingDuration = Math.random() * 2 + 2;
+                lantern.style.animationDuration = `${swingDuration}s`;
+                
+                // Lantern structure
+                lantern.innerHTML = `
+                    <div class="lantern-rope"></div>
+                    <div class="lantern-top"></div>
+                    <div class="lantern-body">
+                        <div class="lantern-line"></div>
+                        <div class="lantern-line"></div>
+                        <div class="lantern-line"></div>
+                        <div class="lantern-text">${lanternTexts[i % lanternTexts.length]}</div>
+                    </div>
+                    <div class="lantern-tassel">
+                        <div class="tassel-string"></div>
+                        <div class="tassel-fringe"></div>
+                    </div>
+                `;
+                
+                lanternsContainer.appendChild(lantern);
+            }
+        }
+        
+        // Initialize lanterns
+        createLanterns();
+        
+        // Recreate lanterns on window resize (throttled)
+        window.addEventListener('resize', throttle(createLanterns, 250));
+        
+        /* ==========================================
+           INTERACTIVE CLICK EFFECT
+           Click anywhere on the page to create fireworks at that location
+           ========================================== */
+        
+        document.body.addEventListener('click', (e) => {
+            // Create 3 fireworks at click position for better effect
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const firework = new Firework();
+                    // Start from bottom
+                    firework.x = e.clientX + (Math.random() - 0.5) * 50;
+                    firework.y = canvas.height;
+                    // Target is click position
+                    firework.targetY = e.clientY;
+                    // Faster speed for instant effect
+                    firework.speed = Math.random() * 5 + 8;
+                    fireworks.push(firework);
+                }, i * 100);
+            }
+        });
+    </script>
+</body>
+</html>
